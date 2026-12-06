@@ -1,13 +1,16 @@
 # 📄 Agentic RAG Document Assistant (Cloud & Local Private LLM)
 
-A full-stack Retrieval-Augmented Generation (RAG) document assistant built with **Hybrid Search (ChromaDB + BM25)**, **Dual-Engine LLM Inference (Local Ollama Llama 3.2 & Google Gemini)**, **FastAPI**, and **Streamlit**, featuring **exact page-level citations** and **Ragas evaluation**.
+A full-stack Retrieval-Augmented Generation (RAG) document assistant built with **Hybrid Search (ChromaDB + BM25)**, **Dual-Engine LLM Inference (Local Ollama Llama 3.2 & Google Gemini)**, **FastAPI**, and **Streamlit**, featuring **multi-PDF knowledge base management**, **exact page-level citations**, **similarity-threshold hallucination guardrails**, and **Ragas evaluation**.
 
 ## 🚀 Key Features
 - **Dual Inference Engines (`rag_engine.py`):** Switch seamlessly between **100% Offline Local LLM (`Ollama - Llama 3.2`)** for complete enterprise data privacy and **Cloud LLM (`Google Gemini`)**.
+- **Multi-PDF Knowledge Base & Lifecycle Management (`api.py` & `app.py`):**
+  - Upload and query across multiple PDFs simultaneously.
+  - **Duplicate Detection (`HTTP 409`):** Prevents accidental duplicate uploads with instant UI alerts.
+  - **One-Click Deletion & Dynamic Index Rebuild (`DELETE /files/{filename}`):** Remove outdated policy documents from the sidebar and automatically rebuild isolated vector collections without stale data.
+- **Per-Document Balanced Hybrid Search:** Combines dense vector retrieval (**ChromaDB** + `all-MiniLM-L6-v2`) with sparse keyword retrieval (**Rank-BM25**) via `EnsembleRetriever` (50/50 weighting) per document so large manuals never drown out smaller files.
+- **Similarity Distance Guardrail & Grounded Citations:** Uses vector similarity distance thresholding (`< 1.35`) to block out-of-domain queries before LLM invocation and enforces strict `[Source: filename.pdf, Page X]` inline citations.
 - **Metadata-Preserving Ingestion (`ingest.py`):** Uses `PyMuPDFLoader` and `RecursiveCharacterTextSplitter` (1000 chunk size, 200 overlap) to extract text while retaining exact filenames and 1-indexed page numbers.
-- **Hybrid Search Engine:** Combines dense vector retrieval (**ChromaDB** + `all-MiniLM-L6-v2`) with sparse keyword retrieval (**Rank-BM25**) via `EnsembleRetriever` (50/50 weighting).
-- **Grounded Citations & Guardrails:** Enforces strict `[Source: filename.pdf, Page X]` inline citations and refuses out-of-context queries to prevent hallucinations.
-- **Full-Stack Architecture (`api.py` & `app.py`):** Decoupled **FastAPI** REST backend (`/upload`, `/ask`) paired with an interactive **Streamlit** chat UI and expandable source chunk viewer.
 - **Automated Evaluation (`evaluate.py`):** Benchmarked with **Ragas**, achieving **1.00 Faithfulness** and **0.93 Answer Relevancy**.
 
 ## 🛠️ Tech Stack
